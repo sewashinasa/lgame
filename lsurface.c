@@ -36,6 +36,7 @@ static int Surface_get_parent(lua_State* L);
 static int Surface_get_abs_parent(lua_State* L);
 static int Surface_get_offset(lua_State* L);
 static int Surface_get_abs_offset(lua_State* L);
+static int Surface_get_flags(lua_State* L);
 static int Surface_get_size(lua_State* L);
 static int Surface_get_width(lua_State* L);
 static int Surface_get_height(lua_State* L);
@@ -75,6 +76,7 @@ const struct luaL_Reg lgame_Surface_methods[] = {
   {"get_abs_parent", Surface_get_abs_parent},
   {"get_offset", Surface_get_offset},
   {"get_abs_offset", Surface_get_abs_offset},
+  {"get_flags", Surface_get_flags},
   {"get_size", Surface_get_size},
   {"get_width", Surface_get_width},
   {"get_height", Surface_get_height},
@@ -863,6 +865,7 @@ static int Surface_get_flags(lua_State* L) {
   Uint32 flags = 0;
   if (SDL_ISPIXELFORMAT_ALPHA(self->surf->format))
     flags |= LGAME_SRCALPHA;
+  lua_pushinteger(L, flags);
   return 1;
 }
 
