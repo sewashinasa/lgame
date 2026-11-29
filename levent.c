@@ -683,6 +683,17 @@ static int event_get_grab(lua_State* L) {
 static int event_post(lua_State* L) {
   lgame_checkevent(L, 1);
   lua_settop(L, 1);
+
+  lua_getuservalue(L, 1);
+  lua_getfield(L, -1, "type");
+  lua_remove(L, -2);
+
+  Uint32 type = (Uint32)luaL_checkinteger(L, -1);
+  if (!SDL_EventEnabled(type)) {
+    lua_pushboolean(L, 0);
+    return 1;
+  }
+
   SDL_Event ev;
   SDL_zero(ev);
   ev.type = LGAME_POSTEDEVENT;
