@@ -251,6 +251,9 @@ static int Font_render(lua_State* L) {
     pbgcolor = NULL;
   }
   int wrap = (int)luaL_optinteger(L, 6, 0);
+
+  if (*text == '\0')
+    text = " ";
   
   lgame_Surface* surface_text = lgame_pushsurface(L);
   if (antialias) {
