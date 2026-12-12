@@ -777,7 +777,7 @@ static int Surface_subsurface(lua_State* L) {
   int subsurf_w, subsurf_h;
   int subsurf_xo, subsurf_yo;
   SDL_PixelFormat subsurf_format;
-  void* subsurf_pixels;
+  Uint8* subsurf_pixels;
   int subsurf_pitch;
   self = lgame_checksurface(L, 1);
   area = lgame_checkrectfromargs1(L);
@@ -791,7 +791,7 @@ static int Surface_subsurface(lua_State* L) {
     subsurf_yo + subsurf_h <= self->surf->h))
     return luaL_error(L, "subsurface area out of parent surface area");
   subsurf_format = self->surf->format;
-  subsurf_pixels = self->surf->pixels;
+  subsurf_pixels = (Uint8*)self->surf->pixels + (subsurf_yo * self->surf->pitch) + (subsurf_xo * SDL_BYTESPERPIXEL(self->surf->format));
   subsurf_pitch = self->surf->pitch;
   subsurf = lgame_pushsurface(L);
   subsurf->surf = SDL_CreateSurfaceFrom(subsurf_w, subsurf_h, subsurf_format, subsurf_pixels, subsurf_pitch);
