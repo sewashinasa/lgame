@@ -5,8 +5,7 @@
 #include <lua/lauxlib.h>
 
 #include "lcheckfile.h"
-
-
+#include "lbytes.h"
 
 SDL_IOStream* lgame_checkreadfile(lua_State* L, int fi) {
   SDL_IOStream* io = NULL;
@@ -17,24 +16,42 @@ SDL_IOStream* lgame_checkreadfile(lua_State* L, int fi) {
     io = SDL_IOFromFile(filename, "rb");
   }
   else if (lua_type(L, fi) == LUA_TUSERDATA) {
-    luaL_Stream* stream;
-    const char* bytes;
-    size_t szbytes;
-    stream = (luaL_Stream*)luaL_checkudata(L, fi, LUA_FILEHANDLE);
-    if (stream->closef == NULL)
-      luaL_error(L, "file is closed");
-    if (stream->f == NULL)
-      luaL_error(L, "incompletely created file");
-    lua_getfield(L, fi, "read");
-    lua_pushvalue(L, fi);
-    lua_pushstring(L, "a");
-    if (lua_pcall(L, 2, 1, 0) != LUA_OK)
-      luaL_error(L, lua_tostring(L, -1));
-    bytes = luaL_checklstring(L, -1, &szbytes); lua_pop(L, 1);
-    io = SDL_IOFromConstMem(bytes, szbytes);
+    if (luaL_testudata(L, fi, LUA_FILEHANDLE)) {
+      luaL_Stream* stream;
+      const char* bytes;
+      size_t szbytes;
+      stream = (luaL_Stream*)luaL_checkudata(L, fi, LUA_FILEHANDLE);
+      if (stream->closef == NULL)
+        luaL_error(L, "file is closed");
+      if (stream->f == NULL)
+        luaL_error(L, "incompletely created file");
+      lua_getfield(L, fi, "read");
+      lua_pushvalue(L, fi);
+      lua_pushstring(L, "a");
+      if (lua_pcall(L, 2, 1, 0) != LUA_OK)
+        luaL_error(L, lua_tostring(L, -1));
+      bytes = luaL_checklstring(L, -1, &szbytes);
+      io = SDL_IOFromConstMem(bytes, szbytes);
+      if (io) {
+        lua_pushvalue(L, -1);
+        lua_rawsetp(L, LUA_REGISTRYINDEX, io);
+      }
+      lua_pop(L, 1);
+    }
+    else if (lgame_testbytes(L, fi)) {
+      lgame_Bytes* bytes = lgame_checkbytes(L, fi);
+      io = SDL_IOFromConstMem(bytes->data, bytes->size);
+      if (io) {
+        lua_pushvalue(L, fi);
+        lua_rawsetp(L, LUA_REGISTRYINDEX, io);
+      }
+    }
+    else {
+      luaL_typeerror(L, fi, "string or FILE* or lgame.Bytes");
+    }
   }
   else {
-    luaL_typeerror(L, fi, "string or FILE*");
+    luaL_typeerror(L, fi, "string or FILE* or lgame.Bytes");
   }
   if (io == NULL)
     luaL_error(L, SDL_GetError());
@@ -42,6 +59,10 @@ SDL_IOStream* lgame_checkreadfile(lua_State* L, int fi) {
 }
 
 bool lgame_closereadfile(lua_State *L, SDL_IOStream *io, int err) {
+  if (!io)
+    return false;
+  lua_pushnil(L);
+  lua_rawsetp(L, LUA_REGISTRYINDEX, io);
   bool res = SDL_CloseIO(io);
   if (!res && err)
     return luaL_error(L, SDL_GetError());

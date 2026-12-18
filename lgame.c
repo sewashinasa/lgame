@@ -13,6 +13,7 @@
 #include "lkey.h"
 #include "ltransform.h"
 #include "ltime.h"
+#include "lbytes.h"
 #include "limage.h"
 #include "lmixer.h"
 #include "lfont.h"
@@ -77,6 +78,7 @@ __declspec(dllexport) int luaopen_lgame(lua_State* L) {
   createmetatable(L, LGAME_SCANCODEWRAPPER_METATABLE, NULL, lgame_ScancodeWrapper_methods);
   createmetatable(L, LGAME_CLOCK_METATABLE, lgame_Clock_methods, lgame_Clock_metamethods);
   createmetatable(L, LGAME_VIDEOINFO_METATABLE, NULL, lgame_VideoInfo_metamethods);
+  createmetatable(L, LGAME_BYTES_METATABLE, lgame_Bytes_methods, lgame_Bytes_metamethods);
   createmetatable(L, LGAME_SOUND_METATABLE, lgame_Sound_methods, lgame_Sound_metamethods);
   createmetatable(L, LGAME_CHANNEL_METATABLE, lgame_Channel_methods, lgame_Channel_metamethods);
   createmetatable(L, LGAME_FONT_METATABLE, lgame_Font_methods, lgame_Font_metamethods);
@@ -99,6 +101,7 @@ __declspec(dllexport) int luaopen_lgame(lua_State* L) {
   createmodule(L, "time", lgame_time_module);
   createmodule(L, "image", lgame_image_module);
   createmodule(L, "font", lgame_font_module);
+  createmodule(L, "bytes", lgame_bytes_module);
   createmodule(L, "mixer", lgame_mixer_module);
   createsubmodule(L, "mixer", "music", lgame_music_module);
 

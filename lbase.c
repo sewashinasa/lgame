@@ -111,6 +111,7 @@ static int base_get_init(lua_State* L) {
 #define EVENTTYPE   MAKETYPE("Event")
 #define CLOCKTYPE   MAKETYPE("Clock")
 #define VIDINFOTYPE MAKETYPE("VideoInfo")
+#define BYTESTYPE   MAKETYPE("Bytes")
 #define SOUNDTYPE   MAKETYPE("Sound")
 #define CHANNELTYPE MAKETYPE("Channel")
 #define FONTTYPE    MAKETYPE("Font")
@@ -131,6 +132,8 @@ static int base_type(lua_State* L) {
       lua_pushstring(L, CLOCKTYPE);
     else if (luaL_testudata(L, 1, VIDINFOTYPE) != NULL)
       lua_pushstring(L, VIDINFOTYPE);
+    else if (luaL_testudata(L, 1, BYTESTYPE) != NULL)
+      lua_pushstring(L, BYTESTYPE);
     else if (luaL_testudata(L, 1, SOUNDTYPE) != NULL)
       lua_pushstring(L, SOUNDTYPE);
     else if (luaL_testudata(L, 1, CHANNELTYPE) != NULL)
