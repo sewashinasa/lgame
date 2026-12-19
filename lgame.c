@@ -14,6 +14,7 @@
 #include "ltransform.h"
 #include "ltime.h"
 #include "lbytes.h"
+#include "lfilesystem.h"
 #include "limage.h"
 #include "lmixer.h"
 #include "lfont.h"
@@ -99,9 +100,10 @@ __declspec(dllexport) int luaopen_lgame(lua_State* L) {
   createmodule(L, "key", lgame_key_module);
   createmodule(L, "transform", lgame_transform_module);
   createmodule(L, "time", lgame_time_module);
+  createmodule(L, "bytes", lgame_bytes_module);
+  createmodule(L, "filesystem", lgame_filesystem_module);
   createmodule(L, "image", lgame_image_module);
   createmodule(L, "font", lgame_font_module);
-  createmodule(L, "bytes", lgame_bytes_module);
   createmodule(L, "mixer", lgame_mixer_module);
   createsubmodule(L, "mixer", "music", lgame_music_module);
 
