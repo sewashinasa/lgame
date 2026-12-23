@@ -117,6 +117,7 @@ __declspec(dllexport) int luaopen_lgame(lua_State* L) {
   pushfunction(L, "Surface", getfunction(L, "Surface", lgame_surface_module));
 
   LGAMECONSTS_DEFINESURFACE(L);
+  LGAMECONSTS_DEFINEBLENDMODE(L);
   LGAMECONSTS_DEFINEEVENTS(L);
   LGAMECONSTS_DEFINEKEYS(L);
   LGAMECONSTS_DEFINEMODS(L);

@@ -11,6 +11,8 @@
 #include "lmethod.h"
 #include "lcheckfile.h"
 
+#include "pygame/surface.h"
+
 #define MAX(a,b) (((a) > (b)) ? (a) : (b))
 #define MIN(a,b) (((a) < (b)) ? (a) : (b))
 
@@ -383,8 +385,16 @@ static int Surface_blit(lua_State* L) {
     srcrect.h = self->surf->h;
   }
   psrcrect = &srcrect;
-  if (!SDL_BlitSurface(_src, psrcrect, _dst, pdstrect)) {
-    return luaL_error(L, SDL_GetError());
+  int blend = (int)luaL_optinteger(L, 5, PYGAME_BLEND_NONE);
+  if (blend == PYGAME_BLEND_ALPHA_SDL3) {
+    if (!SDL_BlitSurface(_src, psrcrect, _dst, pdstrect)) {
+      return luaL_error(L, SDL_GetError());
+    }
+  }
+  else {
+    if (pygame_AlphaBlit(_src, psrcrect, _dst, pdstrect, blend) < 0) {
+      return luaL_error(L, SDL_GetError());
+    }
   }
   cliprect(psrcrect, pdstrect, lgame_pushrect(L));
   return 1;
@@ -402,6 +412,7 @@ static int Surface_fill(lua_State* L) {
     dst.w = self->surf->w;
     dst.h = self->surf->h;
   }
+  int blend = (int)luaL_optinteger(L, 4, PYGAME_BLEND_NONE);
   pdst = &dst;
   lgame_Rect src, *psrc;
   src.x = 0; 
@@ -414,8 +425,14 @@ static int Surface_fill(lua_State* L) {
     p = SDL_MapSurfaceRGBA(self->surf, color.r, color.g, color.b, color.a);
   else
     p = SDL_MapSurfaceRGB(self->surf, color.r, color.g, color.b);
-  if (!SDL_FillSurfaceRect(self->surf, pdst, p))
-    return luaL_error(L, SDL_GetError());
+  if (blend == PYGAME_BLEND_ALPHA_SDL3 || blend == PYGAME_BLEND_NONE) {
+    if (!SDL_FillSurfaceRect(self->surf, pdst, p))
+      return luaL_error(L, SDL_GetError());
+  }
+  else {
+    if (pygame_FillSurfaceRect(self->surf, pdst, p, blend) < 0)
+      return luaL_error(L, SDL_GetError());
+  }
   cliprect(psrc, pdst, lgame_pushrect(L));
   return 1;
 }
