@@ -266,6 +266,27 @@ static void lgame_make_video_event(lua_State* L, int evobj, SDL_Event* ev) {
   lua_pop(L, 1);
 }
 
+static int lgame_make_drop_event(lua_State* L, int evobj, SDL_Event* ev) {
+  evobj = lua_absindex(L, evobj);
+  lua_getuservalue(L, evobj);
+
+  if (ev->drop.data) {
+    switch (ev->drop.type) {
+    case (SDL_EVENT_DROP_TEXT):
+    case (SDL_EVENT_DROP_FILE):
+      lua_pushstring(L, ev->drop.data);
+      break;
+    }
+
+    if (ev->drop.type == SDL_EVENT_DROP_TEXT)
+      lua_setfield(L, -2, "text");
+    else
+      lua_setfield(L, -2, "file");
+  }
+
+  lua_pop(L, 1);
+}
+
 static void lgame_make_posted_event(lua_State* L, int evobj, SDL_Event* ev) {
   int src_uvidx;
   int dst_uvidx;
@@ -317,6 +338,10 @@ static void lgame_make_event(lua_State* L, int evobj, SDL_Event *ev) {
     break;
   case (LGAME_MOUSEWHEEL):
     lgame_make_mousewheel_event(L, evobj, ev);
+    break;
+  case (LGAME_DROPFILE):
+  case (LGAME_DROPTEXT):
+    lgame_make_drop_event(L, evobj, ev);
     break;
   case (LGAME_POSTEDEVENT):
     lgame_make_posted_event(L, evobj, ev);
