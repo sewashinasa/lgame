@@ -18,4 +18,6 @@ void lgame_pushevent(lua_State* L);
 void lgame_pushnoevent(lua_State* L);
 void lgame_checkevent(lua_State* L, int idx);
 
+void lgame_set_key_repeat(int enabled);
+
 #endif

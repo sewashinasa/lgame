@@ -104,6 +104,10 @@ static int display_init(lua_State* L) {
       return luaL_error(L, SDL_GetError());
     }
   }
+
+  extern void lgame_set_key_repeat(int enabled);
+  lgame_set_key_repeat(0);
+  
   lgame_display_initialized = 1;
   return 0;
 }

@@ -921,7 +921,7 @@ static int Channel_get_sound(lua_State* L) {
 static int Channel_set_endevent(lua_State* L) {
   CHECK_MIXER_INIT(L);
   lgame_Channel* self = lgame_checkchannel(L, 1);
-  Uint32 type = (Uint32)luaL_checkinteger(L, 2, LGAME_NOEVENT);
+  Uint32 type = (Uint32)luaL_optinteger(L, 2, LGAME_NOEVENT);
   lgame_InternalChannel *channels = lgame_AllocatedChannels.channels;
 
   if (type == LGAME_NOEVENT) {

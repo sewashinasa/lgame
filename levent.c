@@ -27,6 +27,8 @@ static int event_set_grab(lua_State* L);
 static int event_get_grab(lua_State* L);
 static int event_event_name(lua_State* L);
 static int event_post(lua_State* L);
+static int event_set_key_repeat(lua_State* L);
+static int event_get_key_repeat(lua_State* L);
 
 const struct luaL_Reg lgame_event_module[] = {
   {"Event", Event_new},
@@ -43,6 +45,8 @@ const struct luaL_Reg lgame_event_module[] = {
   {"get_grab", event_get_grab},
   {"event_name", event_event_name},
   {"post", event_post},
+  {"set_key_repeat", event_set_key_repeat},
+  {"get_key_repeat", event_get_key_repeat},
   {NULL, NULL}
 };
 
@@ -734,5 +738,35 @@ static int event_post(lua_State* L) {
   ev.user.data1 = (void*)(uintptr_t)luaL_ref(L, LUA_REGISTRYINDEX);
   SDL_PushEvent(&ev);
   lua_pushboolean(L, 1);
+  return 1;
+}
+
+static int key_repeat_enabled = 0;
+
+static bool key_repeat_filter(void* userdata, SDL_Event* ev) {
+  (void)userdata;
+
+  if (ev->type == SDL_EVENT_KEY_DOWN && ev->key.repeat)
+    return false;
+
+  return true;
+}
+
+void lgame_set_key_repeat(int enabled) {
+  if (!enabled)
+    SDL_SetEventFilter(key_repeat_filter, NULL);
+  else
+    SDL_SetEventFilter(NULL, NULL);
+
+  key_repeat_enabled = enabled;
+}
+
+static int event_set_key_repeat(lua_State* L) {
+  lgame_set_key_repeat(lua_toboolean(L, 1));
+  return 0;
+}
+
+static int event_get_key_repeat(lua_State* L) {
+  lua_pushboolean(L, key_repeat_enabled);
   return 1;
 }
