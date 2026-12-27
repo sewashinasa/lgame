@@ -601,6 +601,14 @@ static const char* get_event_name(Uint32 type) {
     return "MouseMotion";
   case (LGAME_MOUSEWHEEL):
     return "MouseWheel";
+  case (LGAME_DROPBEGIN):
+    return "DropBegin";
+  case (LGAME_DROPCOMPLETE):
+    return "DropComplete";
+  case (LGAME_DROPFILE):
+    return "DropFile";
+  case (LGAME_DROPTEXT):
+    return "DropText";
   case (LGAME_ACTIVEEVENT):
     return "ActiveEvent";
   case (LGAME_VIDEORESIZE):
